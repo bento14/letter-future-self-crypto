@@ -10,27 +10,34 @@ bounce back by morning. What happened, what it cost, the rule it left behind
 (no selling after midnight), and a closing for the future self who reads it
 years later. Deterministic: no input, no network, no randomness; the same
 text on every run.
+
+The letter is kept as one paragraph per list entry and assembled by
+build_letter(), so the shape of the piece (address, memory, rule, closing)
+stays visible in the source instead of hiding inside one long literal.
 """
 
 import os
 import sys
 
-LETTER = (
-    "Dear future me,\n"
-    "\n"
+# One paragraph each: the address, the memory, the rule, the closing.
+PARAGRAPHS = [
+    "Dear future me,",
     "Remember the night you sold everything at 3 a.m.? One red candle, one "
     "panicked thumb, and by morning the price had bounced back without you. "
-    "You didn't lose money to the market that night \u2014 you lost it to "
-    "being tired, scared, and alone with a chart.\n"
-    "\n"
+    "You didn't lose money to the market that night — you lost it to "
+    "being tired, scared, and alone with a chart.",
     "So here's the rule, written while I'm calm: no selling after midnight. "
-    "Sleep first. Decide in daylight.\n"
-    "\n"
-    "If you're reading this years from now, I hope you kept it \u2014 I hope "
-    "you became the one who waits.\n"
-    "\n"
-    "\u2014 Me, December 2026"
-)
+    "Sleep first. Decide in daylight.",
+    "If you're reading this years from now, I hope you kept it — I hope "
+    "you became the one who waits.",
+    "— Me, December 2026",
+]
+
+
+def build_letter() -> str:
+    """Assemble the letter from its paragraphs, blank line between each."""
+    return "\n\n".join(PARAGRAPHS)
+
 
 # The competition gate: /output/entry.txt must be UTF-8 text of
 # 1 to 500 characters, not only white space.
@@ -48,15 +55,16 @@ def validate(letter: str) -> None:
 
 
 def main() -> int:
+    letter = build_letter()
     try:
-        validate(LETTER)
+        validate(letter)
     except ValueError as exc:
         print(f"invalid letter: {exc}", file=sys.stderr)
         return 1
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LETTER)
-    print(f"wrote {len(LETTER)}-char letter to /output/entry.txt")
+        f.write(letter)
+    print(f"wrote {len(letter)}-char letter to /output/entry.txt")
     return 0
 
 
